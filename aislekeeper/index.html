@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<title>Aislekeeper case study, Justin Won</title>
+<meta name="description" content="How Aislekeeper replans a warehouse robot fleet after an aisle closes or a robot stops: interactive replay, method and benchmark.">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="canonical" href="https://justintw7316.github.io/aislekeeper/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://justintw7316.github.io/aislekeeper/">
+<meta property="og:title" content="Aislekeeper case study, Justin Won">
+<meta property="og:description" content="How Aislekeeper replans a warehouse robot fleet after an aisle closes or a robot stops: interactive replay, method and benchmark.">
+<meta property="og:image" content="https://justintw7316.github.io/assets/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../assets/case.css">
+<link rel="stylesheet" href="../assets/fleet.css">
+<script src="../assets/case.js"></script>
+<script src="../assets/replays.js" defer></script>
+<script src="../assets/aisle.js" defer></script>
+
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="top wrap">
+<nav class="bar" aria-label="Site">
+  <a class="name" href="../index.html">Justin Won</a>
+  <a class="opt" href="../index.html#experience">Experience</a>
+  <a href="https://github.com/justintw7316">GitHub</a>
+  <a href="https://www.linkedin.com/in/justin-won-60223a381">LinkedIn</a>
+</nav>
+</header>
+<section class="top-title wrap">
+  <h1>Aislekeeper</h1>
+  <p>Fleet replanning for warehouse robots, written in C++20 with a ROS&nbsp;2 interface. Block an aisle or stop a robot to compare three methods on the same 14&nbsp;robots. <a href="https://github.com/justintw7316/aislekeeper">Source on GitHub</a></p>
+</section>
+<section class="fleet" aria-label="Interactive replay" data-examples="c4.175 s4.8 c8.168 c4.445">
+  <noscript><p>The replay needs JavaScript. The method and the results are described below.</p></noscript>
+  <div class="yards">
+    <div class="yard"><h2>Reroute the affected robots</h2><p>Only broken paths change, if that is possible.</p><canvas role="img" aria-label="Warehouse seen from above, affected robots rerouted"></canvas><output></output></div>
+    <div class="yard"><h2>Replan every robot</h2><p>The whole fleet gets new paths.</p><canvas role="img" aria-label="Warehouse seen from above, every robot replanned"></canvas><output></output></div>
+    <div class="yard"><h2>Aislekeeper</h2><p>Changes other robots only if that helps.</p><canvas role="img" aria-label="Warehouse seen from above, planned by Aislekeeper"></canvas><output></output></div>
+  </div>
+  <div class="run"><p data-note aria-live="polite"></p><button type="button" data-play>Play</button><button type="button" data-example>Another example</button><input type="range" min="0" step="0.1" value="0" data-time aria-label="Time in the replay"></div>
+  <ul class="signs"><li style="--c:#fff">On its way</li><li style="--c:#ff7a45">Past its deadline</li><li style="--c:#8f9cc6">Arrived</li><li class="aim">Destination</li><li class="ring">Path changed although it was not affected</li></ul>
+</section>
+<main id="main" class="case wrap">
+<nav class="toc" aria-label="On this page">
+  <ol>
+    <li><a href="#problem">The problem</a></li>
+    <li><a href="#method">Method</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#lessons">First plan</a></li>
+    <li><a href="#checks">Testing</a></li>
+  </ol>
+</nav>
+<div class="body">
+<section id="problem" aria-labelledby="h-problem">
+  <h2 id="h-problem">Closed aisles and stopped robots</h2>
+  <p>Warehouse robots share narrow aisles, so their paths are planned together, step by step, and no two robots may be in the same place at the same time. When an aisle closes or a robot stops, some of these paths no longer work. A new path for one robot can then block another.</p>
+  <p>There are two obvious answers. Changing only the broken paths is fast, but the other robots stay in the way. Planning everyone again removes that problem, but it disturbs robots that were doing fine. Aislekeeper is a C++20 coordinator that looks for a repair between the two.</p>
+  <p>The replay above shows 14 robots on a small map. Each of the 2,331 possible events was computed beforehand by the real planner, and the page only plays the result. In most of them, all three methods end with the same number of late robots. The examples were picked because the methods differ.</p>
+</section>
+
+<section id="method" aria-labelledby="h-method">
+  <h2 id="h-method">Replanning method</h2>
+  <p>Moves that were already sent to a robot are never changed by the planner. For everything after them, it works in this order:</p>
+  <ol>
+    <li>Plan new paths for the affected robots only. This step always runs to its end, so there is always a safe plan.</li>
+    <li>Find the robots that block the best detours and plan them again together with the affected ones.</li>
+    <li>Take small groups of robots around late jobs out of the plan and plan them in a new order. Keep a change only if it makes the plan better.</li>
+  </ol>
+  <p>A better plan means fewer robots without a route, then fewer late jobs, less total delay and fewer changed paths, in that order. The amount of search is limited by counting the positions examined and not by a clock. The same input therefore always gives the same plan.</p>
+</section>
+
+<section id="results" aria-labelledby="h-results">
+  <h2 id="h-results">Benchmark results</h2>
+  <p>The final benchmark used 100 random cases that were not used during development, with 20, 35 and 50 simulated robots on a warehouse map with long aisles. The chart shows the share of jobs that missed their deadline after an aisle closed or a robot stopped.</p>
+  <figure>
+    <dl class="sheet bars">
+      <div class="us"><dt>Aislekeeper</dt><dd><i style="--v:4.76"></i>4.8%</dd></div>
+      <div><dt>Reroute affected robots</dt><dd><i style="--v:4.97"></i>5.0%</dd></div>
+      <div><dt>Best of three full replans</dt><dd><i style="--v:5.52"></i>5.5%</dd></div>
+      <div><dt>Replan every robot</dt><dd><i style="--v:6.54"></i>6.5%</dd></div>
+      <div><dt>Wait and never replan</dt><dd><i style="--v:10.30"></i>10.3%</dd></div>
+      <div><dt>PIBT with deadlines</dt><dd><i style="--v:12.18"></i>12.2%</dd></div>
+      <div><dt>PIBT</dt><dd><i style="--v:13.79"></i>13.8%</dd></div>
+    </dl>
+    <figcaption>Jobs that missed their deadline, simulated, 21,000 jobs per method. About 2% could not be on time with any method. PIBT is a published planner that decides one step at a time.</figcaption>
+  </figure>
+  <div class="scroll" tabindex="0" role="region" aria-label="Comparison with the two main alternatives">
+  <table>
+    <thead><tr><th scope="col">After one closure or stop</th><th scope="col" class="n">Aislekeeper</th><th scope="col" class="n">Reroute affected</th><th scope="col" class="n">Replan everyone</th></tr></thead>
+    <tbody>
+      <tr><th scope="row">Jobs never finished, of 21,000</th><td class="n">0</td><td class="n">28</td><td class="n">0</td></tr>
+      <tr><th scope="row">Unaffected robots rerouted per run, closed aisle</th><td class="n">0.7</td><td class="n">0.4</td><td class="n">4.8</td></tr>
+      <tr><th scope="row">Unaffected robots rerouted per run, stopped robot</th><td class="n">0.6</td><td class="n">0.1</td><td class="n">7.4</td></tr>
+      <tr><th scope="row">Slowest 1% of replans, 50 robots</th><td class="n">64 ms</td><td class="n">10 ms</td><td class="n">123 ms</td></tr>
+    </tbody>
+  </table>
+  </div>
+  <p>I set the pass marks before running the final cases. Aislekeeper met all of them except one. It had to miss at least 10% fewer deadlines than rerouting only the affected robots, and it missed 4.1% fewer. The gain is real but small. The clearer benefits are that every job was finished and that few other robots were disturbed.</p>
+</section>
+
+<section id="lessons" aria-labelledby="h-lessons">
+  <h2 id="h-lessons">Improving the first plan</h2>
+  <p>A first version also failed the 10% mark, with 9.4%. Looking at its late jobs showed that most of them were already late before anything went wrong, because robots were planned one after another and the plan was never reconsidered. Improving that starting plan reduced late jobs more than any change to the repair itself.</p>
+  <p>It also helped the simple method, so the lead became smaller while the result became better. I expected this, wrote it down before the second run and kept the original pass marks.</p>
+</section>
+
+<section id="checks" aria-labelledby="h-checks">
+  <h2 id="h-checks">Testing and Gazebo runs</h2>
+  <p>A validator replays each run from the recorded positions and looks for collisions, robots that swap places, moves into closed cells and changed instructions. It found none in the 16,800 runs of the final benchmark. The 90 C++ tests also run with memory and undefined behavior checks, and include 600 random cases for every method.</p>
+  <p>I also connected the planner to four wheeled robots in Gazebo through ROS&nbsp;2. In eight test runs, seven of them with a closed aisle or a robot switched off, nothing collided and every robot arrived. The first version braked too late behind another robot, which the check of the recorded positions revealed.</p>
+  <p>The benchmark is a grid simulation where all robots move in step and have one job each. The group improvement follows the idea of <a href="https://ijcai.org/proceedings/2021/568">MAPF-LNS</a> by Li et al., and PIBT was written from the <a href="https://arxiv.org/abs/1901.11282">paper by Okumura et al.</a></p>
+</section>
+</div>
+</main>
+<footer class="end"><div class="wrap"><a href="../index.html">Back to home</a></div></footer>
+</body>
+</html>

@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Justin Won, robotics software</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Justin Won, University of Pennsylvania, Class of 2029. Robotics software projects and engineering experience.">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://justintw7316.github.io/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://justintw7316.github.io/">
+<meta property="og:title" content="Justin Won, robotics software">
+<meta property="og:description" content="Justin Won at the University of Pennsylvania. Robotics software projects and engineering experience.">
+<meta property="og:image" content="https://justintw7316.github.io/assets/img/card.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/site.css">
+<script src="assets/home.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="bar">
+  <a class="name" href="index.html">Justin Won</a>
+  <nav aria-label="Site"><a href="#work">Projects</a><a href="#experience">Experience</a><a class="opt" href="#skills">Skills</a><a class="opt" href="https://github.com/justintw7316">GitHub</a><a href="https://www.linkedin.com/in/justin-won-60223a381">LinkedIn</a></nav>
+</header>
+<main id="main">
+<section class="hero arm">
+  <div class="screen">
+    <img class="still" src="assets/img/arm.webp" alt="3D model of a white robot arm among orange blocks.">
+    <canvas role="img" aria-label="3D model of a robot arm that moves orange blocks. Use the Move a block button, or click the floor."></canvas>
+    <p class="hint">Interactive IK model · Click to move a block</p>
+    <button class="play" type="button">Move a block</button>
+  </div>
+  <div class="hero-copy">
+    <h1>Justin Won<br>Robotics&nbsp;software</h1>
+    <p>University of Pennsylvania, Class of 2029</p>
+    <a href="#work">View projects <span aria-hidden="true">↓</span></a>
+  </div>
+</section>
+
+<section class="pair wrap intro">
+  <h2>Computer Science and Electrical Engineering at&nbsp;Penn</h2>
+  <div class="low">
+    <p>I’m looking for a robotics software internship for summer 2027. My current projects use C++, Python, ROS 2 and Gazebo.</p>
+    <p class="go"><a class="button" href="https://github.com/justintw7316">GitHub</a><a class="button" href="https://www.linkedin.com/in/justin-won-60223a381">LinkedIn</a></p>
+  </div>
+</section>
+
+<section class="wrap projects" id="work">
+  <h2>Projects</h2>
+  <article class="pair work">
+  <img src="assets/img/robot.webp" width="1200" height="1500" alt="Model of a small wheeled robot stopped on the arena floor, away from its goal circle." loading="lazy">
+  <div class="mid">
+    <h3>Vouch</h3>
+    <p class="project-type">Personal project · C++20, Python, ROS 2</p>
+    <p>A C++20 judge with a Python API that checks ROS 2 action outcomes against sensor readings. I also built a Nav2 behavior tree node and docking recovery adapter.</p>
+    <p>In two sets of 40 simulated drives, false arrivals fell from 15 with stock Nav2 to one with Vouch, an overhead camera and up to two retries.</p>
+    <p class="go"><a class="button" href="vouch/index.html">Read the case study</a><a href="https://github.com/justintw7316/Vouch">Source on GitHub</a></p>
+  </div>
+  </article>
+  <article class="pair work second">
+  <div class="mid">
+    <h3>Aislekeeper</h3>
+    <p class="project-type">Personal project · C++20, ROS 2</p>
+    <p>A coordinator for warehouse robots that share narrow aisles. When an aisle closes or a robot stops, it repairs the fleet&rsquo;s plan and changes as few other robots as it can.</p>
+    <p>In 21,000 simulated jobs it missed the fewest deadlines of seven methods, and every robot finished its job. Its lead over the simplest repair was small, at&nbsp;4%.</p>
+    <p class="go"><a class="button" href="aislekeeper/index.html">Block an aisle yourself</a><a href="https://github.com/justintw7316/aislekeeper">Source on GitHub</a></p>
+  </div>
+  <img src="assets/img/fleet.webp" width="1200" height="1500" alt="3D model of a small warehouse. Three white robots carry orange boxes into an aisle between shelves." loading="lazy">
+  </article>
+</section>
+
+<section class="pair wrap" id="experience">
+  <h2>Experience</h2>
+  <div class="list">
+    <details open><summary><h3>Machine Learning Research Engineer</h3><span>Department of Radiology, Perelman School of Medicine, University of Pennsylvania · Oct 2025 to present</span></summary><p>Developed a residual CNN in PyTorch to locate anatomical keypoints on hip DXA radiographs and derive ten femur measurements. Worked with more than 4,600 annotated radiographs and compared predicted measurements with expert annotations.</p></details>
+    <details><summary><h3>Machine Learning Engineer</h3><span>URBS Lab, Cedars-Sinai Medical Center · Dec 2025 to present</span></summary><p>Designed and evaluated a rule evaluation cache in HEROS. The cache reuses training-data statistics while recomputing target-dependent predictions and fitness. I also replaced collision-prone rule encodings with exact categorical and interval keys.</p></details>
+    <details><summary><h3>AI and Supervised Learning Researcher</h3><span>Computational Soft and Living Matter Physics, University of Pennsylvania · Sep 2025 to May 2026</span></summary><p>Derived local conductance updates for electrical resistor networks. Implemented recursive and iterative circuit solvers to compute equivalent resistances and propagate voltages through the network.</p></details>
+    <details><summary><h3>Chief Technology Officer</h3><span>Millenia Ventures · Jan 2026 to Sep 2026</span></summary><p>Built a search and ranking system for 35,277 indexed investors. It combines vector search in PostgreSQL, keyword retrieval and a weighted reranker. I also defined API and pipeline interfaces for a team of more than ten engineers.</p></details>
+  </div>
+</section>
+
+<section class="pair wrap" id="skills">
+  <h2>Skills and education</h2>
+  <dl>
+    <div><dt>Robotics</dt><dd>ROS 2, Nav2, MoveIt 2, Gazebo</dd></div>
+    <div><dt>Languages</dt><dd>C++, Python, C, Java, JavaScript, TypeScript, SQL</dd></div>
+    <div><dt>Testing and tools</dt><dd>GoogleTest, pytest, CMake, Docker, GitHub Actions, Git, Linux</dd></div>
+    <div><dt>Machine learning and data</dt><dd>PyTorch, scikit-learn, NumPy, PostgreSQL</dd></div>
+    <div><dt>Education</dt><dd>University of Pennsylvania, Class of 2029. Benjamin Franklin Scholar.</dd></div>
+  </dl>
+</section>
+</main>
+<footer class="wrap">
+  <p class="big">Justin Won</p>
+  <p class="big"><a href="https://www.linkedin.com/in/justin-won-60223a381">LinkedIn</a><a href="https://github.com/justintw7316">GitHub</a></p>
+  <p class="small"><a href="assets/licenses.txt">Licenses</a></p>
+</footer>
+</body>
+</html>

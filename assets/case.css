@@ -1,0 +1,216 @@
+/* The Vouch case study. Blue is what the robot believed and orange is where it really was. */
+@font-face { font-family: Newsreader; src: url(fonts/newsreader.woff2) format("woff2"); font-weight: 200 800; font-display: swap; }
+@font-face { font-family: Mona; src: url(fonts/mona-sans.woff2) format("woff2"); font-weight: 200 900; font-display: swap; }
+:root {
+  color-scheme: light;
+  --ground: #fff; --paper: #f4f6fc; --ink: #1b2444; --muted: #56607f; --line: #d5dbec;
+  --wall: #aab4d0; --belief: #3f5494; --truth: #f0683a; --cobalt: #3f5494; --deep: #2d3d70;
+  --yes: #2f7357; --no: #b04a22; --unsure: #7a5a1e; --idle: #8b96b5;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --serif: Newsreader, "Times New Roman", serif; --sans: Mona, system-ui, sans-serif; --edge: clamp(20px, 4vw, 64px);
+}
+* { box-sizing: border-box }
+html { scroll-behavior: smooth; -webkit-text-size-adjust: 100% }
+body { margin: 0; background: var(--ground); color: var(--ink); font: 400 1rem/1.65 var(--sans) }
+h1, h2, h3 { line-height: 1.22; text-wrap: balance; margin: 0 }
+h1 { font-size: clamp(2.1rem, 5.2vw, 3.4rem) }
+h2 { font-size: clamp(1.45rem, 3vw, 1.95rem) }
+h3 { font-size: 1.12rem }
+p, ul, ol, dl, figure, table, pre { margin: 0 }
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em }
+a:hover { text-decoration-thickness: 2px }
+:focus-visible { outline: 3px solid var(--belief); outline-offset: 3px; border-radius: 2px }
+code { font-family: var(--mono); font-size: 0.9em; overflow-wrap: anywhere }
+img, video { display: block; max-width: 100%; height: auto }
+.wrap { width: min(100% - 2.5rem, 74rem); margin-inline: auto }
+.skip { position: absolute; left: -999px }
+.skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--paper); padding: 0.6rem 1rem }
+.muted { color: var(--muted) }
+.keep { white-space: nowrap }
+.small { font-size: 0.875rem; line-height: 1.55 }
+
+/* figures share one frame */
+.sheet { background: var(--paper); border-radius: 18px; overflow: hidden }
+.sheet svg { display: block; width: 100%; height: auto }
+figcaption { color: var(--muted); font-size: 0.875rem; line-height: 1.55; margin-top: 0.7rem; max-width: 72ch }
+svg text { font-family: var(--sans); fill: var(--ink) }
+
+/* replay of the recorded run */
+.replay .walls { fill: var(--wall) }
+.replay .limit { fill: none; stroke: var(--ink); stroke-width: 1.2; stroke-dasharray: 4 3 }
+.replay .cross { stroke: var(--ink); stroke-width: 2.2 }
+.replay .track { fill: none; stroke-width: 3; stroke-linejoin: round; stroke-linecap: round }
+.replay .b { stroke: var(--belief) } .replay .t { stroke: var(--truth) }
+.replay .track.b { stroke-dasharray: 7 5 }
+.replay .jump { stroke-width: 1.6; stroke-dasharray: 1.5 5 }
+.replay .dot { stroke-width: 3; fill: var(--paper) } .replay .dot.t { fill: var(--truth) }
+.replay .gap { stroke: var(--ink); stroke-width: 1.5 }
+.replay text { font-size: 11.5px; }
+.replay .num { font-weight: 700; font-size: 13.5px }
+@media (max-width: 40rem) { .replay text { font-size: 16px } .replay .num { font-size: 19px } }
+.controls { display: flex; align-items: center; gap: 0.9rem; padding: 0.7rem 1rem; border-top: 1px solid var(--line) }
+.controls button { font: inherit; font-size: 0.9rem; min-width: 5.6em; padding: 0.4rem 0.8rem; border: 0; border-radius: 4px; background: var(--ink); color: var(--paper); cursor: pointer }
+.controls input { flex: 1; min-width: 0; height: 1.6rem; accent-color: var(--ink) }
+.controls output { font-size: 0.9rem; font-variant-numeric: tabular-nums; min-width: 3.6em; text-align: right }
+.js-only { display: none } .js .js-only { display: flex }
+.key { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; padding: 0.75rem 1rem; font-size: 0.875rem; border-top: 1px solid var(--line) }
+.key span::before { content: ""; display: inline-block; width: 1.5rem; margin-right: 0.5rem; vertical-align: 0.25em; border-top: 3px solid var(--truth) }
+.key .kb::before { border-top: 3px dashed var(--belief) }
+.reads { display: grid; border-top: 1px solid var(--line) }
+.reads div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.55rem 1rem; font-size: 0.9rem }
+.reads div + div { border-top: 1px solid var(--line) }
+.reads dt { color: var(--muted) } .reads dd { margin: 0; white-space: nowrap; text-align: right; font-weight: 700 }
+
+.body .replay, .body video { max-width: min(100%, 44.2rem) }
+
+/* verdict words always carry a mark as well as a colour */
+.v { font-weight: 700; white-space: nowrap }
+.v::before { margin-right: 0.4em }
+.v.yes { color: var(--yes) } .v.yes::before { content: "✓" }
+.v.no { color: var(--no) } .v.no::before { content: "×" }
+.v.unsure { color: var(--unsure) } .v.unsure::before { content: "?" }
+
+/* tables */
+.scroll { overflow-x: auto }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; line-height: 1.45 }
+caption { text-align: left; font-weight: 700; padding-bottom: 0.6rem }
+th, td { text-align: left; vertical-align: top; padding: 0.6rem 1rem 0.6rem 0; border-top: 1px solid var(--line) }
+thead th { color: var(--muted); font-weight: 400; border-top: 0; vertical-align: bottom }
+tbody th { font-weight: 400 }
+.n { text-align: right; font-variant-numeric: tabular-nums; padding-right: 1.4rem }
+tr.sum > * { font-weight: 700; border-top: 2px solid var(--ink) }
+
+@media (max-width: 40rem) {
+  .stack thead { display: none }
+  .stack tr, .stack th, .stack td { display: block; border: 0; padding: 0.15rem 0 }
+  .stack tbody tr { border-top: 1px solid var(--line); padding-block: 0.9rem }
+  .stack tbody th { font-weight: 700 }
+  .stack td:last-child { color: var(--muted) }
+}
+
+/* case study */
+.case { display: grid; gap: 2.5rem 4rem; padding-block: 1.5rem 4rem }
+.case > * { min-width: 0 }
+.toc ol { list-style: none; padding: 0 }
+.toc a { display: block; text-decoration: none; padding: 0.3rem 0 0.3rem 0.8rem; border-left: 2px solid var(--line); font-size: 0.9rem }
+.toc a:hover { text-decoration: underline }
+.toc a[aria-current] { border-color: var(--ink); font-weight: 700 }
+@media (min-width: 70rem) {
+  .case { grid-template-columns: 11.5rem minmax(0, 1fr) }
+  .case > header { grid-column: 1 / -1 }
+  .toc { position: sticky; top: 1.5rem; align-self: start }
+}
+@media (max-width: 69.99rem) { .toc ol { display: flex; flex-wrap: wrap; gap: 0 1.2rem } .toc a { border: 0; padding-left: 0; text-decoration: underline } }
+.case > header p { max-width: 60ch; margin-top: 1.1rem; font-size: 1.15rem }
+.case > header .links { margin-top: 1.4rem }
+.body section + section { margin-top: 4.5rem }
+.body section > * + * { margin-top: 1.15rem }
+.body section > figure, .body section > .scroll, .body section > pre { margin-block: 1.7rem }
+.body section > h3 { margin-top: 2.6rem }
+.body p, .body section > ul, .body section > ol { max-width: 68ch }
+.body section { scroll-margin-top: 1rem }
+.file { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; padding: 0.6rem 1rem; font-size: 0.85rem; border-bottom: 1px solid var(--line) }
+.sheet pre { overflow-x: auto; padding: 1rem }
+pre code { font-size: 0.84rem; line-height: 1.6; overflow-wrap: normal; white-space: pre }
+pre .c { color: var(--muted) } pre .k { font-weight: 700 }
+pre .y { color: var(--yes) } pre .x { color: var(--no) }
+.rule { font-family: var(--mono); padding: 1rem 1.2rem; border-left: 3px solid var(--ink); background: var(--paper); overflow-x: auto }
+.pair { display: grid; gap: 1.5rem } .pair > * { min-width: 0 }
+@media (min-width: 56rem) { .pair { grid-template-columns: 1fr 1fr } }
+
+/* diagrams */
+.sheet .wide { display: none }
+@media (min-width: 48rem) { .sheet .wide { display: block } .sheet .tall { display: none } }
+.dia { padding: 1rem }
+.dia .box { fill: var(--paper); stroke: var(--ink); stroke-width: 1.2 }
+.dia .zone { fill: var(--ground); stroke: none }
+.dia .core { fill: var(--ink); stroke: var(--ink) }
+.dia .on { fill: var(--paper) }
+.dia .wire { fill: none; stroke: var(--ink); stroke-width: 1.4 }
+.dia .rule-line { stroke: var(--line); stroke-width: 1 }
+.dia .tip { fill: var(--ink) }
+.dia .b { font-weight: 700 } .dia .m { font-family: var(--mono) } .dia .q { fill: var(--muted) } .dia .on.q { fill: var(--paper); opacity: 0.85 }
+.dia .yes { fill: var(--yes) } .dia .no { fill: var(--no) } .dia .unsure { fill: var(--unsure) } .dia .idle { fill: var(--wall) }
+
+/* unit charts: one mark is one drive */
+.units { padding: 1.2rem 1rem }
+.units h3 { margin-bottom: 1rem }
+.unit-row { display: grid; gap: 0.35rem 1.2rem; align-items: center; padding-block: 0.6rem }
+@media (min-width: 48rem) { .unit-row { grid-template-columns: 15rem 1fr auto } }
+.unit-row b { font-size: 0.95rem }
+.marks { display: flex; flex-wrap: wrap; gap: 4px; max-width: 376px }
+.marks i { width: 15px; height: 15px; border-radius: 3px; border: 1.5px solid var(--idle) }
+.marks .bad { background: var(--no); border-color: var(--no) }
+.marks .good { background: var(--line); border-color: var(--idle); border-radius: 50% }
+.marks .off { background: linear-gradient(45deg, transparent 44%, var(--idle) 44% 56%, transparent 56%) }
+.legend { display: flex; flex-wrap: wrap; gap: 0.3rem 1.4rem; font-size: 0.875rem; margin-bottom: 0.6rem }
+.legend span { display: inline-flex; align-items: center; gap: 0.5rem }
+
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto } * { transition: none !important; animation: none !important } }
+@media print { .toc, .controls, .theme, video { display: none } }
+
+/* identity shared with the home page */
+body { font-size: 1.0625rem; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: clip }
+.wrap { width: auto; max-width: 1320px; margin-inline: auto; padding-inline: var(--edge) }
+:root { --edge: clamp(20px, 5vw, 72px) }
+h1, h2 { font-family: var(--serif); font-weight: 700; font-stretch: 104%; line-height: 1.06; letter-spacing: -.025em }
+h1 { font-size: clamp(2.3rem, 4.6vw, 4.2rem) } h2 { font-size: clamp(1.7rem, 2.7vw, 2.4rem) } h3 { font-weight: 650; font-size: 1.2rem; line-height: 1.3 }
+.bar { display: flex; gap: clamp(16px, 2.4vw, 34px); align-items: baseline; font-weight: 500; padding-block: 24px }
+.bar a { text-decoration: none } .bar a:hover, .links a:not(.button):hover { color: var(--cobalt) } .bar .name { margin-right: auto; font-weight: 700; white-space: nowrap }
+.top h1 { max-width: 14em; margin-top: clamp(48px, 9vh, 96px) }
+.under { margin-top: 24px; padding-bottom: 40px; border-bottom: 1px solid var(--line) } .under p { font-size: 1.18rem; line-height: 1.55; max-width: 42em }
+.links { display: flex; flex-wrap: wrap; gap: 12px 22px; align-items: center; padding: 0; margin-top: 24px; list-style: none; font-weight: 600 }
+.button { display: inline-block; background: var(--ink); color: #fff; text-decoration: none; padding: 10px 20px; border-radius: 8px } .button:hover { background: var(--cobalt) }
+.case { padding-block: clamp(40px, 7vh, 72px) clamp(72px, 12vh, 124px) }
+.body section + section { margin-top: clamp(72px, 11vh, 112px) }
+.body .replay, .body video, .body figure > .sheet, .body section > .sheet, .body p.rule { max-width: min(100%, 960px) }
+.sheet { border-radius: 12px } .body video, .body img.sheet { border: 1px solid var(--line) }
+.toc a { border: 0; padding: .28rem 0 } .toc a[aria-current] { color: var(--cobalt) }
+.body p.rule { border: 0; border-radius: 12px; font-size: 1.3rem; padding: 18px 24px }
+.sheet pre { padding: 22px 24px } .file { padding: 12px 24px } pre .k { color: var(--cobalt) }
+.replay .walls { fill: #c3cce4 } .controls button { border-radius: 8px; font-weight: 600 } .controls input { accent-color: var(--cobalt) }
+.dia .zone { fill: #e6ebf7 } .dia .box { fill: #fff }
+.units { padding: 24px } .marks i { border-radius: 50% } .units .bad { background: var(--truth); border-color: var(--truth) } .units .good { background: var(--cobalt); border-color: var(--cobalt) }
+.end { background: var(--paper); padding-block: 32px; font-weight: 500 }
+@media (min-width: 70rem) { .case { grid-template-columns: 13rem minmax(0, 1fr) } }
+@media (max-width: 860px) { .units, .sheet pre { padding: 18px } .file { padding: 12px 18px } }
+@media (max-width: 480px) { .bar .opt { display: none } }
+
+/* Same type and spacing as the home page */
+body { font-size: 1.06rem; line-height: 1.6; letter-spacing: -.01em }
+:root { --edge: clamp(20px, 4vw, 58px) } .wrap { max-width: 1680px }
+h1, h2, h3, .bar .name, .end { font-family: var(--serif) }
+h1, h2 { font-weight: 400; font-stretch: normal; letter-spacing: -.02em; line-height: 1 }
+h1 { font-size: clamp(2.4rem, 4.7vw, 4.24rem) } h2 { font-size: clamp(2rem, 3.4vw, 3rem); line-height: 1.05 }
+h3 { font-weight: 450; font-size: 1.55rem; letter-spacing: -.02em }
+.bar { height: 88px; padding-block: 0; align-items: center; font-weight: 400; font-size: .9rem } .bar a:hover { text-decoration: underline }
+.bar .name { font-size: 1.8rem; font-weight: 400; letter-spacing: -.02em }
+.top h1 { margin-top: 48px; max-width: 12em } .under { border: 0; padding-bottom: 24px } .under p { font-size: 1.09rem; line-height: 1.45; max-width: 34em }
+.links { font-weight: 400; margin-top: 34px } .button { font: 550 1rem/1 Mona; background: var(--belief); color: #fff; padding: 19px 32px; border-radius: 99px } .button:hover { background: #2d3d70 }
+.sheet, .body p.rule { border-radius: 0 } .body p.rule { background: var(--line); color: var(--ink) }
+.controls button { border-radius: 99px; font-weight: 500 }
+.end { background: none; padding-block: 40px 64px; font-weight: 400; font-size: clamp(1.6rem, 2.9vw, 2.62rem) } .end a { text-decoration: none } .end a:hover { text-decoration: underline }
+@media (max-width: 860px) { .bar { height: 72px } .bar .name { font-size: 1.4rem } .button { padding: 17px 26px } }
+
+/* Docking result: a picture, one chart and the four conditions */
+.dock { display: grid; grid-template-columns: 1fr 1.25fr; gap: 12px 40px; padding: 28px }
+.dock h3 { font-size: 1.35rem } .dock svg { overflow: visible } .dock svg text { font-size: 14px }
+.dock .target { fill: none; stroke: var(--belief); stroke-width: 2; stroke-dasharray: 6 5 } .dock .bot { fill: var(--truth); fill-opacity: .16; stroke: var(--truth); stroke-width: 2 }
+.dock .to { stroke: var(--belief); stroke-width: 2.5 } .dock .is { stroke: var(--truth); stroke-width: 2.5; fill: none; stroke-linejoin: round } .dock .grid { stroke: var(--line) } .dock .claim { stroke: var(--ink); stroke-width: 1.5 }
+.dock .ok { fill: var(--belief); fill-opacity: .1 } .dock .tb { fill: var(--belief) } .dock .tt { fill: var(--no) } .dock .q { fill: var(--muted) } .dock .n { font-weight: 650; font-size: 17px }
+.dock table { grid-column: 1 / -1; width: 100%; margin-top: 12px } .dock .r { white-space: nowrap; font-weight: 600 } .dock .bad td { background: color-mix(in srgb, var(--truth) 12%, transparent) }
+@media (max-width: 760px) { .dock { grid-template-columns: minmax(0, 1fr); padding: 18px } .dock svg text { font-size: 17px } .dock table { font-size: .88rem } }
+.dock td + td { white-space: nowrap } .dock .bad td:first-child { box-shadow: inset 3px 0 var(--truth); padding-left: 12px } .dock .r .y { color: var(--yes) } .dock .bad .r { color: var(--no) }
+.top { padding-bottom: 0 } .lead { padding-block: clamp(40px, 8vh, 80px) 8px } .lead .under { margin: 0 }
+.eq { background: var(--paper); padding: 22px 28px; max-width: min(100%, 960px); overflow-x: auto; overflow-y: hidden } .eq .katex-display { margin: 0; text-align: left } .eq .katex-display > .katex { text-align: left; font-size: 1.16em } .katex { font-size: 1.06em }
+@media (max-width: 760px) { .eq { padding: 16px } .eq .katex-display > .katex { font-size: 1em } }
+.katex { letter-spacing: 0; word-spacing: 0; line-height: 1.2; font-feature-settings: normal } .body .eq { padding-block: 28px } .eq .katex-display { display: inline-block; min-width: 100% }
+/* Equations side by side, each under its meaning */
+.eqs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line) }
+.eqs.n3 { grid-template-columns: 1.14fr 1.18fr 1.02fr }
+.eqr { background: var(--paper); padding: 22px 26px 26px; display: flex; flex-direction: column; min-width: 0 }
+.eqr > p { font-size: .95rem; line-height: 1.4; color: var(--muted) } .eqr b { color: var(--ink) }
+.body .eqr .eq { background: none; padding: 12px 0 4px; max-width: none; flex: 1; display: flex; align-items: center } .eqr .katex-display > .katex { font-size: 1.14em }
+@media (max-width: 1350px) { .eqr { padding-inline: 16px } .eqr .katex-display > .katex { font-size: .98em } }
+@media (max-width: 1100px) { .eqs.n3 { grid-template-columns: minmax(0, 1fr) } }
+@media (max-width: 760px) { .eqs, .eqs.n3 { grid-template-columns: minmax(0, 1fr) } .eqr { padding: 18px } .eqr .katex-display > .katex { font-size: 1em } }

@@ -1,0 +1,7 @@
+{
+  "private": true,
+  "scripts": {
+    "build": "esbuild home.js vouch.js --bundle --minify --format=iife --target=es2021 --legal-comments=none --outdir=../assets"
+  },
+  "devDependencies": { "esbuild": "0.28.2", "three": "0.188.0" }
+}

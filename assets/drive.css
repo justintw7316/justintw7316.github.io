@@ -1,0 +1,37 @@
+/* The drive replay at the top of the Vouch page, and its dot plots */
+:root { --blue: var(--belief); --copper: var(--truth); --quiet: var(--muted); --white: #fff; --stone: var(--paper); --split: 50%; }
+.hero { position: relative; color: #fff; }
+.screen { position: relative; height: calc(100svh - 88px); min-height: 460px; max-height: 1100px; overflow: hidden; background: var(--blue); }
+.screen canvas, .still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.live .still, .screen canvas, .knob, .play { display: none; } .live .screen canvas, .live .knob, .live .play { display: block; }
+.hero-copy { position: absolute; z-index: 2; left: var(--edge); bottom: clamp(28px, 6vh, 58px); width: calc(50% - var(--edge) - 60px); pointer-events: none; }
+.hero h1 { margin: 0; font-size: clamp(2.2rem, 4.1vw, 4.2rem); line-height: 1; }
+.hero-copy p { margin: 12px 0 10px; font-size: clamp(.9rem, 1.3vw, 1.12rem); }
+.hero-copy a { display: inline-block; margin-right: 20px; font-size: .95rem; font-weight: 600; pointer-events: auto; }
+.side { position: absolute; z-index: 2; top: 28px; margin: 0; padding: 10px 20px; border-radius: 99px; font-size: 1.12rem; font-weight: 600; line-height: 1.2; opacity: 0; transition: opacity .5s; }
+.left { left: var(--edge); background: #fff; color: var(--ink); } .right { right: var(--edge); background: var(--ink); color: #fff; }
+.live .left, .open .side, html:not(.live) .side { opacity: 1; }
+.knob { position: absolute; z-index: 3; inset: 0 auto 0 var(--split); width: 48px; margin-left: -24px; cursor: ew-resize; touch-action: pan-y; }
+.knob::before { content: ""; position: absolute; inset: 0 23.5px; background: #fff; }
+.knob i { position: absolute; top: calc(50% + 70px); width: 48px; height: 48px; border-radius: 50%; background: var(--white); display: grid; place-items: center; opacity: 0; transition: opacity .4s; } .open .knob i { opacity: 1; }
+.knob svg { width: 20px; fill: none; stroke: var(--ink); stroke-width: 1.8; }
+.knob:focus-visible { outline: none; } .knob:focus-visible i { opacity: 1; outline: 2px solid var(--copper); outline-offset: 3px; }
+.hero .gap { position: absolute; left: 0; top: 0; pointer-events: none; opacity: 0; transition: opacity .4s; } .hero .gap.on { opacity: 1; }
+.hero .gap span { position: absolute; transform: translate(-50%, -50%); white-space: nowrap; background: var(--ink); color: #fff; font-size: .9rem; padding: 3px 12px; border-radius: 99px; }
+.play { position: absolute; z-index: 4; right: var(--edge); bottom: clamp(28px, 6vh, 58px); font: 550 .92rem/1 Mona; color: #fff; background: var(--ink); border: 0; border-radius: 99px; padding: 14px 24px; cursor: pointer; }
+
+.key-list { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: .95rem; }
+.key-list li::before { content: ""; display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 12px; vertical-align: -1px; background: var(--c); border: 1.5px solid var(--b, var(--c)); }
+.plots { display: grid; gap: 40px; padding: 28px; }
+.row h3 { margin-bottom: 20px; } .row h3 span { display: block; font-family: Mona, sans-serif; font-weight: 400; font-size: .9rem; letter-spacing: -.01em; margin-top: 4px; color: var(--quiet); }
+.row svg { display: block; width: 100%; overflow: visible; font: 450 13px Mona; fill: var(--quiet); }
+.inside { fill: #dde3f2; } circle.false { fill: var(--copper); } circle.real { fill: var(--blue); } circle.failed { fill: var(--stone); stroke: var(--blue); stroke-width: 1.5; }
+.tip { position: fixed; z-index: 8; left: 0; top: 0; max-width: 250px; background: var(--ink); color: #fff; font-size: .85rem; line-height: 1.35; padding: 8px 14px; pointer-events: none; opacity: 0; } .tip.on { opacity: 1; }
+
+@media (max-width: 860px) {
+  .screen { height: min(calc(100svh - 230px), 600px); min-height: 380px; } .hero { color: var(--ink); }
+  .hero { display: flex; flex-direction: column; } .hero-copy { position: static; width: auto; order: -1; padding: 24px var(--edge); }
+  .side { top: 14px; font-size: .86rem; padding: 8px 13px; } .left { left: 12px; } .right { right: 12px; } .play { bottom: 16px; padding: 12px 18px; }
+  .plots { padding: 18px; }
+}
+@media (prefers-reduced-motion: reduce) { .side, .knob i, .gap { transition: none !important; } }
