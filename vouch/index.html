@@ -67,9 +67,10 @@
 
 <nav class="toc" aria-label="On this page">
   <ol>
+    <li><a href="#film">Demo video</a></li>
     <li><a href="#problem">Navigation failure</a></li>
     <li><a href="#results">Results</a></li>
-    <li><a href="#video">Demo video</a></li>
+    <li><a href="#video">Other recordings</a></li>
     <li><a href="#use">Writing a check</a></li>
     <li><a href="#architecture">Architecture</a></li>
     <li><a href="#rule">Verdict rules</a></li>
@@ -80,9 +81,25 @@
 </nav>
 
 <div class="body">
+<section id="film" aria-labelledby="h-film">
+  <h2 id="h-film">Vouch catching a false arrival</h2>
+  <figure>
+    <video class="sheet" controls muted preload="none" playsinline width="1920" height="1080" poster="../assets/video/vouch-film-poster.webp">
+      <source src="../assets/video/vouch-film.mp4" type="video/mp4">
+      <a href="../assets/video/vouch-film.mp4">Download the video</a>
+    </video>
+    <figcaption>32 seconds, no sound. Gazebo simulation, rendered in Blender. The robot&rsquo;s motion, its position estimate and the verdicts come from one recorded drive. The room is set dressing. The video pauses at the arrival claim and the verdicts, and skips 12 seconds while the robot finds its position.</figcaption>
+  </figure>
+  <details id="film-text">
+    <summary>Text version of the video</summary>
+    <p>The robot has to park in a blue square. The simulator moves it about a meter to the left, and its position estimate does not change. It reports that it has arrived, but it is 1.2 m away.</p>
+    <p>Vouch compares the estimate with the overhead camera. They don&rsquo;t match, so the robot tries again. On the second try it stops 2 cm from the target and Vouch confirms the arrival.</p>
+  </details>
+</section>
+
 <section id="problem" aria-labelledby="h-problem">
   <h2 id="h-problem">Nav2 reported arrival 1.23 m from the goal</h2>
-  <p>The robot was driving toward a goal in Gazebo when the simulator displaced it. AMCL’s estimate did not account for the displacement. Nav2 drove until that estimate reached the goal and then reported success. The simulated overhead camera measured a final position 1.23 m from the goal.</p>
+  <p>This is a different drive, recorded with Nav2 alone. The robot was driving toward a goal in Gazebo when the simulator displaced it. AMCL’s estimate did not account for the displacement. Nav2 drove until that estimate reached the goal and then reported success. The simulated overhead camera measured a final position 1.23 m from the goal.</p>
   <figure>
     <div class="sheet replay">
       <svg viewBox="0 0 500 335" role="img" aria-label="Map of the recorded drive. The estimated final position is inside the 0.3 m goal radius. The reference position is 1.23 m away.">

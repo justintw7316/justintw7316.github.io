@@ -13,6 +13,7 @@ Open `index.html` in a browser. The site is static, makes no outside requests an
 | `aislekeeper/index.html`, `assets/fleet.css`, `assets/aisle.js` | Aislekeeper page with the interactive replay |
 | `assets/replays.js` | Robot moves for every possible event, written by `export_replays` in the Aislekeeper project (`maps/demo_warehouse.map`, 14 robots, seed 2) after `window.REPLAYS=` |
 | `src/fleet-image.js` | Draws `assets/img/fleet.webp` from the same data |
+| `assets/video/vouch-film.mp4`, `assets/img/vouch.webp` | Blender renders of a recorded Gazebo drive |
 | Equations in `vouch/index.html` | Rendered ahead of time with KaTeX, so the page needs no math script |
 | `assets/img/arm.webp`, `assets/img/opening.webp` | Shown when WebGL or JavaScript is unavailable |
 
